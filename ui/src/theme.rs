@@ -12,3 +12,8 @@ pub const TEXT_MUTED: u32 = 0xa8a8ad;
 pub const TODO: u32 = 0x9ca3af;
 pub const IN_PROGRESS: u32 = 0xe5b84b;
 pub const DONE: u32 = 0x52b788;
+
+pub const CARD: u32 = 0x484848;
+pub const PRIORITY_HIGH: u32 = 0xf49b9b;
+pub const PRIORITY_MEDIUM: u32 = 0xe5b84b;
+pub const PRIORITY_LOW: u32 = 0x9cc3e6;

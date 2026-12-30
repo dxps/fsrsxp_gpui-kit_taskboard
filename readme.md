@@ -33,3 +33,50 @@ Application
 - State lives in entities. Board is a struct that GPUI owns, and you reach it through a context (cx).
 - The UI is a function of that state. render() builds a fresh element tree. After changing state, you call cx.notify() to redraw.
 - There is no HTML or CSS for your UI. GPUI draws on a canvas with WebGPU or WebGL2. Methods such as .flex().gap_2() replace Tailwind-style classes.
+
+<br/>
+
+## Steps
+
+This section includes some notes regarding the aforementioned roadmap steps.
+
+### Step 1: get text into the browser
+
+Tools. You already have `trunk` and the `wasm32-unknown-unknown` target.
+
+```
+dev.sh
+ui/
+  Cargo.toml
+  index.html
+  assets/fonts/IBMPlexSans-Regular.ttf
+  src/main.rs
+```
+
+### Step 2: header, sidebar and three columns
+
+What you learn: a screen is a tree of `div()`s. Each parent decides the direction of its children, and each child either has a set size or takes the space left.
+
+```
+Board (flex_col)
+├─ header          fixed height
+└─ row (flex_1)
+   ├─ sidebar      fixed width
+   └─ content (flex_1, flex_col)
+      ├─ title
+      └─ row (flex_1) → column | column | column   (each flex_1)
+```
+
+### Step 3: task cards from Rust data
+
+What you learn: the UI is derived from data. You store a list of tasks; `render()` filters it into columns and counts it. You never add a card to the screen directly.
+
+```
+Board (entity)  owns  Vec<Task>
+   └─ render() → 3 columns → filter by status → TaskCard per task
+```
+
+There are two kinds of UI type here:
+
+- `Render` (`Board`): a view that lives in an entity and keeps state between frames.
+- `RenderOnce` (`TaskCard`): a component built from data, drawn once and then discarded.

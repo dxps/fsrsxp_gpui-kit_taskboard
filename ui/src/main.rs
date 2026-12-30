@@ -2,6 +2,8 @@ use gpui_kit::{prelude::*, *};
 use std::{borrow::Cow, cell::RefCell};
 
 mod board;
+mod card;
+mod model;
 mod theme;
 
 thread_local! {
@@ -22,8 +24,10 @@ fn main() {
             .expect("failed to load font");
 
         gpui_kit::init(cx);
-        gpui_kit::open_window(WindowOptions::default(), cx, |_, cx| cx.new(|_| Board))
-            .detach_and_log_err(cx);
+        gpui_kit::open_window(WindowOptions::default(), cx, |_, cx| {
+            cx.new(|_| Board::new())
+        })
+        .detach_and_log_err(cx);
     });
     APP.with(|slot| *slot.borrow_mut() = Some(handle));
 }

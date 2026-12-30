@@ -1,8 +1,79 @@
 use gpui_kit::{prelude::*, *};
 
-use crate::theme;
+use crate::{
+    card::TaskCard,
+    model::{Status, Task, sample_tasks},
+    theme,
+};
 
-pub struct Board;
+pub struct Board {
+    tasks: Vec<Task>,
+}
+
+impl Board {
+    pub fn new() -> Self {
+        Self {
+            tasks: sample_tasks(),
+        }
+    }
+
+    fn column(&self, status: Status) -> Div {
+        let (title, dot) = match status {
+            Status::Todo => ("To do", theme::TODO),
+            Status::InProgress => ("In progress", theme::IN_PROGRESS),
+            Status::Done => ("Done", theme::DONE),
+        };
+        let cards: Vec<TaskCard> = self
+            .tasks
+            .iter()
+            .filter(|task| task.status == status)
+            .cloned()
+            .map(TaskCard::new)
+            .collect();
+
+        div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .gap_3()
+            .p_4()
+            .rounded_lg()
+            .bg(rgb(theme::SURFACE))
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .child(div().size_2().rounded_full().bg(rgb(dot)))
+                    .child(title)
+                    .child(div().flex_1())
+                    .child(cards.len().to_string()),
+            )
+            .children(cards)
+    }
+
+    fn content(&self) -> Div {
+        div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .gap_4()
+            .p_6()
+            .child(
+                div()
+                    .text_2xl()
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child("Project board"),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_1()
+                    .gap_4()
+                    .children(Status::ALL.map(|status| self.column(status))),
+            )
+    }
+}
 
 impl Render for Board {
     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
@@ -13,7 +84,7 @@ impl Render for Board {
             .bg(rgb(theme::BACKGROUND))
             .text_color(rgb(theme::TEXT))
             .child(header())
-            .child(div().flex().flex_1().child(sidebar()).child(content()))
+            .child(div().flex().flex_1().child(sidebar()).child(self.content()))
     }
 }
 
@@ -53,46 +124,4 @@ fn nav_item(label: &'static str, active: bool) -> Div {
     } else {
         item.text_color(rgb(theme::TEXT_MUTED))
     }
-}
-
-fn content() -> Div {
-    div()
-        .flex()
-        .flex_col()
-        .flex_1()
-        .gap_4()
-        .p_6()
-        .child(
-            div()
-                .text_2xl()
-                .font_weight(FontWeight::SEMIBOLD)
-                .child("Project board"),
-        )
-        .child(
-            div()
-                .flex()
-                .flex_1()
-                .gap_4()
-                .child(column("To do", theme::TODO))
-                .child(column("In progress", theme::IN_PROGRESS))
-                .child(column("Done", theme::DONE)),
-        )
-}
-
-fn column(title: &'static str, dot: u32) -> Div {
-    div()
-        .flex()
-        .flex_col()
-        .flex_1()
-        .p_4()
-        .rounded_lg()
-        .bg(rgb(theme::SURFACE))
-        .child(
-            div()
-                .flex()
-                .items_center()
-                .gap_2()
-                .child(div().size_2().rounded_full().bg(rgb(dot)))
-                .child(title),
-        )
 }
