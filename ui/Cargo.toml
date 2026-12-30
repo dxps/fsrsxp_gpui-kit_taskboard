@@ -1,0 +1,16 @@
+[package]
+name = "ui"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+# Default features are off to drop `web-threads`, which needs nightly Rust.
+gpui-kit = { version = "1.2.0", default-features = false, features = ["gpui-pre", "component", "assets"] }
+
+[profile.dev]
+debug = false
+
+# Optimizing dependencies shrank the .wasm from about 150 MB to 37 MB.
+[profile.dev.package."*"]
+opt-level = 2
+
