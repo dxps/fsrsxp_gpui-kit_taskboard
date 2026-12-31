@@ -80,3 +80,17 @@ There are two kinds of UI type here:
 
 - `Render` (`Board`): a view that lives in an entity and keeps state between frames.
 - `RenderOnce` (`TaskCard`): a component built from data, drawn once and then discarded.
+
+### Step 4: add a task on click
+
+What you learn: the loop behind every GPUI interaction.
+
+`click → listener → change the Board's state → cx.notify() → render() runs again`
+
+You don't touch cards or counters. You push to `self.tasks`, and step 3's rendering does the rest.
+
+Things to notice:
+
+- `.id(...)` is required for `on_click`. GPUI rebuilds elements every frame, so the ID is how it recognizes the same button between frames. Each column needs a different one.
+- `cx.listener` connects an event to your entity. It gives the closure `this` (`&mut Board`) along with a `cx` for it.
+- `move` copies status into the closure, so each column's button remembers its own column.

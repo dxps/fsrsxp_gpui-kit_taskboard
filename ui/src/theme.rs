@@ -17,3 +17,6 @@ pub const CARD: u32 = 0x484848;
 pub const PRIORITY_HIGH: u32 = 0xf49b9b;
 pub const PRIORITY_MEDIUM: u32 = 0xe5b84b;
 pub const PRIORITY_LOW: u32 = 0x9cc3e6;
+
+pub const ACCENT: u32 = 0x5468d6;
+pub const ACCENT_HOVER: u32 = 0x6478e6;

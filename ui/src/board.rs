@@ -2,7 +2,7 @@ use gpui_kit::{prelude::*, *};
 
 use crate::{
     card::TaskCard,
-    model::{Status, Task, sample_tasks},
+    model::{Priority, Status, Task, sample_tasks},
     theme,
 };
 
@@ -17,7 +17,7 @@ impl Board {
         }
     }
 
-    fn column(&self, status: Status) -> Div {
+    fn column(&self, status: Status, cx: &mut Context<Self>) -> Div {
         let (title, dot) = match status {
             Status::Todo => ("To do", theme::TODO),
             Status::InProgress => ("In progress", theme::IN_PROGRESS),
@@ -50,9 +50,20 @@ impl Board {
                     .child(cards.len().to_string()),
             )
             .children(cards)
+            .child(
+                div()
+                    .id(("add-task", status as usize))
+                    .cursor_pointer()
+                    .text_color(rgb(theme::TEXT_MUTED))
+                    .hover(|style| style.text_color(rgb(theme::TEXT)))
+                    .child("+ Add task")
+                    .on_click(cx.listener(move |this, _event, _window, cx| {
+                        this.add_task(status, cx);
+                    })),
+            )
     }
 
-    fn content(&self) -> Div {
+    fn content(&self, cx: &mut Context<Self>) -> Div {
         div()
             .flex()
             .flex_col()
@@ -61,22 +72,49 @@ impl Board {
             .p_6()
             .child(
                 div()
-                    .text_2xl()
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .child("Project board"),
+                    .flex()
+                    .items_center()
+                    .justify_between()
+                    .child(
+                        div()
+                            .text_2xl()
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .child("Project board"),
+                    )
+                    .child(
+                        div()
+                            .id("new-task")
+                            .px_2()
+                            .py_0p5()
+                            .rounded_lg()
+                            .cursor_pointer()
+                            .bg(rgb(theme::ACCENT))
+                            .hover(|style| style.bg(rgb(theme::ACCENT_HOVER)))
+                            .child("+ New task")
+                            .on_click(cx.listener(|this, _event, _window, cx| {
+                                this.add_task(Status::Todo, cx);
+                            })),
+                    ),
             )
             .child(
                 div()
                     .flex()
                     .flex_1()
                     .gap_4()
-                    .children(Status::ALL.map(|status| self.column(status))),
+                    .children(Status::ALL.map(|status| self.column(status, cx))),
             )
+    }
+
+    /// Changes the state, then tells GPUI this view must be drawn again.
+    fn add_task(&mut self, status: Status, cx: &mut Context<Self>) {
+        let title = format!("New task {}", self.tasks.len() + 1);
+        self.tasks.push(Task::new(title, Priority::Medium, status));
+        cx.notify();
     }
 }
 
 impl Render for Board {
-    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         div()
             .size_full()
             .flex()
@@ -84,7 +122,13 @@ impl Render for Board {
             .bg(rgb(theme::BACKGROUND))
             .text_color(rgb(theme::TEXT))
             .child(header())
-            .child(div().flex().flex_1().child(sidebar()).child(self.content()))
+            .child(
+                div()
+                    .flex()
+                    .flex_1()
+                    .child(sidebar())
+                    .child(self.content(cx)),
+            )
     }
 }
 
