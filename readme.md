@@ -23,9 +23,9 @@ This is mainly a learning experience to get the mental model of <a href="https:/
 
 ```
 Application
- └─ App (cx)             owns all state
+ └─ App (cx)                     owns all state
      └─ Window
-         └─ Root         added by gpui_kit::open_window
+         └─ Root                 added by gpui_kit::open_window
              └─ Entity<Board>    your state
                   └─ render() → div → children
 ```
